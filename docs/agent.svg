@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="Three fresh sessions of the same agent read the same files: shared instructions, its role, a one-page state. History stays in git, and agents talk through notes.">
+<style>
+text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:13px;fill:#111}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.b{font-weight:600}.m{fill:#5b6268}.t{fill:#d81e12}.sm{font-size:12px}.xs{font-size:11px}
+.l{fill:none;stroke:#111;stroke-width:1.2}.w{stroke-width:2}.d{stroke-dasharray:4 3}.g{stroke:#8a9197;stroke-width:.6}
+.r{fill:none;stroke:#d81e12;stroke-width:2}.hf{fill:#111}.rf{fill:#d81e12}.bg{fill:#fff}
+@media (prefers-color-scheme:dark){text{fill:#e6edf3}.m{fill:#9aa4ad}.t{fill:#ff6b5e}.l{stroke:#d0d7de}.r{stroke:#ff6b5e}.hf{fill:#d0d7de}.rf{fill:#ff6b5e}.bg{fill:#0d1117}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hf" d="M0 0L10 5L0 10z"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="rf" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="l" x="20" y="40" width="150" height="44"/><rect class="l" x="20" y="104" width="150" height="44"/><rect class="l" x="20" y="168" width="150" height="44"/>
+<rect class="l w" x="290" y="20" width="400" height="260"/>
+<rect class="r" x="306" y="60" width="368" height="40"/>
+<rect class="l" x="306" y="110" width="368" height="40"/><rect class="l" x="306" y="160" width="368" height="40"/>
+<rect class="l d" x="306" y="216" width="176" height="48"/><rect class="l" x="498" y="216" width="176" height="48"/>
+<rect class="l d" x="760" y="160" width="180" height="40"/>
+<path class="l" d="M170 62H230V130H304" marker-end="url(#a)"/><path class="l" d="M170 126H230M170 190H230V130"/>
+<line class="l d" x1="676" y1="180" x2="758" y2="180" marker-end="url(#a)"/>
+<text x="36" y="67" class="b">session 1</text><text x="36" y="131" class="b">session 2</text><text x="36" y="195" class="b">session 3</text>
+<text x="20" y="240" class="m">fresh, opened</text><text x="20" y="256" class="m">from the app</text>
+<text x="240" y="118" class="m sm">read</text>
+<text x="306" y="44" class="mono b" style="font-size:13px">~/outreach</text>
+<text x="320" y="85" class="mono">state.md</text><text x="660" y="85" text-anchor="end" class="t">one page, rewritten</text>
+<text x="320" y="135" class="mono">CLAUDE.md</text><text x="660" y="135" text-anchor="end" class="m">its role, its rules</text>
+<text x="320" y="185" class="mono">~/.claude/CLAUDE.md</text><text x="660" y="185" text-anchor="end" class="m">shared by all</text>
+<text x="320" y="238" class="mono">note-for-infra.md</text><text x="320" y="254" class="m sm">between agents</text>
+<text x="512" y="238" class="mono">.git</text><text x="512" y="254" class="m sm">the history</text>
+<text x="776" y="185" class="mono">~/infra/claude/</text>
+<text x="760" y="222" class="m sm">symlink, versioned</text><text x="760" y="238" class="m sm">by infra</text>
+</svg>

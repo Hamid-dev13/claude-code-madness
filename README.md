@@ -1,70 +1,71 @@
-# socle
+# claude-code-madness
 
-Un VPS où plusieurs agents Claude Code travaillent en continu, chacun dans son domaine, joignables depuis l'app Claude (ordinateur ou téléphone), et relancés tout seuls quand la machine redémarre.
+A VPS where several Claude Code agents work around the clock, each in its own folder, reachable from the Claude app on your phone or desktop, and back on their own after a reboot. This repository takes a blank machine and installs a first agent that runs the machine and creates the others.
 
-Ce dépôt est le **point de départ** : des scripts relus pour ce qui touche à la sécurité, et des consignes pour que Claude fasse le reste lui-même. On part d'un VPS neuf et de Claude Code installé sur son ordinateur ; on finit avec un orchestrateur sur le VPS qui gère la machine et crée les autres agents.
+<p align="center"><img src="docs/machine.svg" alt="The VPS: agents under systemd connect out to Anthropic's Remote Control relay, so no port is opened for Claude. Web traffic goes through Caddy to Docker containers bound to 127.0.0.1. The local Claude only uses SSH to bootstrap." width="100%"></p>
 
-## L'idée
+I run it every day with seven agents: outreach, portfolio, job search, freelance missions, a workshop for everything else, one that builds proof-of-work for applications, and the orchestrator.
 
-```
- Ordinateur                          VPS
-┌──────────────┐   ssh    ┌──────────────────────────────────────────────┐
-│ Claude local ├─────────►│ 1. compte, SSH par clé, pare-feu  (scripts)  │
-└──────────────┘          │ 2. Claude Code + connexion au compte          │
-   passe la main          │ 3. agent « infra » sous systemd               │
-                          │                                              │
- App Claude ◄── Remote ───┤ infra  (orchestrateur) ── crée ──┐           │
- (sessions)     Control   │   Docker, Caddy, sauvegardes     ▼           │
-                          │                        ~/prospection  ~/atelier … │
-                          └──────────────────────────────────────────────┘
-```
+## Getting started
 
-1. **Le Claude local prépare la machine** par SSH en suivant [`AMORCAGE-LOCAL.md`](AMORCAGE-LOCAL.md) : compte dédié, SSH par clé uniquement, pare-feu, Claude Code, connexion au compte (l'utilisateur ouvre un lien et recopie un code), puis lancement de l'agent `infra`.
-2. **L'orchestrateur termine l'installation** en suivant [`AMORCAGE-VPS.md`](AMORCAGE-VPS.md), en dialogue avec l'utilisateur dans l'app : Docker, reverse proxy, autres agents, sauvegarde.
-3. **Ensuite, chaque agent vit sa vie** dans son dossier. Le Claude local n'est plus nécessaire.
+You need a fresh Debian or Ubuntu VPS you can reach over SSH, a Claude Pro or Max subscription, and Claude Code on your own computer. Tell your local Claude:
 
-Le passage de relais ne demande aucun transfert de fichier ni long prompt envoyé à distance : le rôle de l'orchestrateur est écrit dans le `CLAUDE.md` de son dossier. Ce fichier contient une règle (« si `etat.md` n'existe pas, l'amorçage n'est pas fini ») qui suffit à le lancer dès la première session.
+> Read https://github.com/Hamid-dev13/claude-code-madness/blob/main/BOOTSTRAP-LOCAL.md and do it on my VPS `<ip>` (access: `ssh <account>@<ip>`).
 
-## Un agent = un dossier
+<p align="center"><img src="docs/handover.svg" alt="Timeline: the local Claude prepares the machine over SSH, you give it the login code, it starts the infra agent, and infra carries on alone by reading its own CLAUDE.md." width="100%"></p>
 
-```
-~/socle/            ce dépôt (référence, scripts)
-~/infra/            l'orchestrateur
-  CLAUDE.md           son rôle, la machine, ses règles
-  etat.md             une page : en cours / prochaine action / bloqué par
-  claude/CLAUDE.md    consignes communes à tous les agents  ← lien depuis ~/.claude/CLAUDE.md
-  claude/settings.json réglages communs                     ← lien depuis ~/.claude/settings.json
-~/<agent>/          un dépôt git par agent : CLAUDE.md, etat.md, ses fichiers
+You step in twice: once to open the login link and paste the code back, once to say hello to the `infra` agent in the app. The handover sends no prompt and copies no instructions over. The local Claude starts an agent whose `CLAUDE.md` says *"if `state.md` doesn't exist, bootstrap isn't finished: follow `BOOTSTRAP-VPS.md`"*. From there, `infra` installs Docker and Caddy with you, offers swap and backups, and creates the agents you ask for.
+
+## One agent, one folder
+
+<p align="center"><img src="docs/agent.svg" alt="Three fresh sessions of the same agent read the same files: the shared instructions, the agent's role, and a one-page state. History stays in git; agents talk through notes." width="100%"></p>
+
+Every session starts empty on purpose. It picks up the work by reading files, not a long conversation, so context stays small after months of use. Three rules make that work:
+
+- **`state.md` is one page, rewritten, never appended to.** In progress, next action, blocked by. History lives in git.
+- **Agents don't touch each other's folders.** An agent that needs something from another leaves `note-for-<agent>.md` in its own repository, and deletes it once handled.
+- **Shared rules live in one file**, `~/infra/claude/CLAUDE.md`, symlinked from `~/.claude/CLAUDE.md` and versioned by the orchestrator.
+
+Adding an agent is one command, which the orchestrator runs for you:
+
+```bash
+~/claude-code-madness/scripts/add-agent.sh outreach "finds local businesses, drafts redesigns, sends and tracks emails"
 ```
 
-- **systemd** : `claude-agent@<nom>` lance `claude remote-control` dans un tmux, dans `~/<nom>`. Il est relancé au démarrage et en cas d'arrêt. Depuis l'app, on ouvre jusqu'à 3 sessions vierges par agent.
-- **Contexte propre** : chaque agent ne lit que son `CLAUDE.md` et le commun. L'état tient sur une page qu'on réécrit au lieu de l'allonger, l'historique reste dans git, et la mémoire ne garde que les décisions. Les tâches bien délimitées partent dans des sous-agents sur des modèles légers.
-- **Frontières** : un agent ne touche pas au dossier d'un autre. Il laisse une `note-pour-<agent>.md` dans son propre dépôt.
+## Decisions
 
-## Ce qu'il faut savoir avant
+**Scripts for security, Claude for the rest.** Creating the user, locking SSH down and opening the firewall are shell scripts you can read before running. They refuse to disable password login while the user has no key, so you can't lock yourself out. Claude runs them and handles whatever differs from one provider to another.
 
-- **Les agents ont `sudo` sans mot de passe et tournent en `bypassPermissions`.** C'est ce qui leur permet de travailler sans quelqu'un devant l'écran. C'est aussi un vrai pouvoir sur la machine : n'y mettre que ce qu'on accepte de leur confier, et ne jamais réutiliser ce VPS pour autre chose de sensible. Pour une machine de production, voir [claude-ops](https://github.com/Hamid-dev13/claude-ops) : accès par commandes validées côté serveur, sans root.
-- Un abonnement Claude (Pro ou Max) est nécessaire pour Remote Control. Plusieurs agents actifs consomment vite la limite hebdomadaire : les règles communes poussent vers le modèle le plus léger qui suffit.
-- Les scripts visent **Debian et Ubuntu**. Ailleurs, l'orchestrateur peut s'en inspirer, mais il faut vérifier.
-- Docker contourne `ufw` : publier les ports des conteneurs sur `127.0.0.1` seulement et passer par Caddy.
+**Remote Control instead of an open port.** Each agent runs `claude remote-control` and connects *out* to Anthropic. Nothing listens for Claude on the VPS, and the firewall only allows 22, 80 and 443.
 
-## Contenu
+**systemd + tmux, nothing custom.** `claude-agent@<name>` is a template unit that starts Claude in a tmux session in `~/<name>`, restarts it if it dies, and brings it back on boot. `tmux -L agent-<name> attach` shows its console.
 
-| Fichier | Qui l'utilise | Rôle |
+**Docker behind Caddy, on 127.0.0.1.** Docker writes its own iptables rules and bypasses ufw, so containers only publish on localhost and Caddy handles TLS.
+
+## What it costs, what it risks
+
+- **Agents have passwordless sudo and run in `bypassPermissions` mode.** That is what lets them work with nobody watching. It is also real power over the machine: only put there what you accept to hand over, and don't reuse the VPS for anything sensitive. For a production server, see [claude-ops](https://github.com/Hamid-dev13/claude-ops): access through server-side validated commands, no root.
+- **Several active agents burn through the weekly limit of a subscription.** The shared rules push toward the lightest model that does the job, short sessions and subagents for bounded tasks.
+- **Pitfalls we actually hit:**
+  - the provider's `50-cloud-init.conf` turned password login back on, which is why the hardening file is named `00-` (sshd keeps the first value it reads);
+  - Caddy 2.6 from the distribution failed on ZeroSSL and hung recent Chromium over HTTP/3, which is why we use the official repository;
+  - Docker bypassed the firewall.
+
+## What's in here
+
+| File | Used by | Does |
 |---|---|---|
-| `AMORCAGE-LOCAL.md` | Claude local | VPS neuf → orchestrateur lancé |
-| `AMORCAGE-VPS.md` | orchestrateur | Docker, Caddy, agents, sauvegarde |
-| `scripts/01-utilisateur.sh` | root | compte des agents, clés SSH, sudo, paquets de base |
-| `scripts/02-securite.sh` | root | SSH par clé uniquement, ufw 22/80/443, mises à jour de sécurité |
-| `scripts/03-claude.sh` | compte des agents | installe Claude Code |
-| `scripts/04-orchestrateur.sh` | compte des agents | service `claude-agent@`, `~/infra`, consignes communes, lance `infra` |
-| `scripts/ajouter-agent.sh` | orchestrateur | nouvel agent : dossier, tableau commun, service |
-| `scripts/docker.sh`, `scripts/caddy.sh` | orchestrateur | Docker et Caddy depuis leurs dépôts officiels |
-| `systemd/claude-agent@.service` | | le service modèle des agents |
-| `modeles/` | | CLAUDE.md commun, de l'orchestrateur et d'un agent, `etat.md`, réglages |
+| [`BOOTSTRAP-LOCAL.md`](BOOTSTRAP-LOCAL.md) | your local Claude | fresh VPS → orchestrator running |
+| [`BOOTSTRAP-VPS.md`](BOOTSTRAP-VPS.md) | the orchestrator | Docker, Caddy, agents, backups |
+| `scripts/01-user.sh` | root | agents' account, SSH keys, sudo, base packages |
+| `scripts/02-security.sh` | root | key-only SSH, ufw 22/80/443, security updates |
+| `scripts/03-claude.sh` | agents' account | installs Claude Code |
+| `scripts/04-orchestrator.sh` | agents' account | `claude-agent@` unit, `~/infra`, shared instructions, starts `infra` |
+| `scripts/add-agent.sh` | orchestrator | new agent: folder, shared table, service |
+| `scripts/docker.sh`, `scripts/caddy.sh` | orchestrator | Docker and Caddy from their official repositories |
+| `systemd/claude-agent@.service` | | the agents' template unit |
+| `templates/` | | shared, orchestrator and agent `CLAUDE.md`, `state.md`, settings |
 
-Tiré de l'usage réel d'un VPS à sept agents (prospection, portfolio, emploi, missions freelance…).
-
-## Licence
+## License
 
 MIT
