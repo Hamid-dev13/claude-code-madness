@@ -1,0 +1,26 @@
+# Un agent Claude Code par dossier : claude-agent@<nom> travaille dans @HOME@/<nom>.
+# Remote Control en mode serveur : depuis l'app Claude, on ouvre autant de sessions vierges
+# qu'on veut (--capacity), chacune dans le dossier de l'agent, et l'agent est relancé au
+# démarrage de la machine ou s'il s'arrête.
+#
+# Installé par scripts/04-orchestrateur.sh (qui remplace @UTILISATEUR@ et @HOME@).
+# Ajouter un agent : scripts/ajouter-agent.sh <nom> "<rôle>"
+# Voir la console :  tmux -L agent-<nom> attach   (se détacher : Ctrl-b puis d)
+[Unit]
+Description=Agent Claude Code « %i » (Remote Control)
+After=network-online.target
+Wants=network-online.target
+ConditionPathIsDirectory=@HOME@/%i
+
+[Service]
+Type=forking
+User=@UTILISATEUR@
+WorkingDirectory=@HOME@/%i
+Environment=HOME=@HOME@
+ExecStart=/usr/bin/tmux -L agent-%i new-session -d -s agent-%i -x 200 -y 50 -c @HOME@/%i "bash -lc 'exec @HOME@/.local/bin/claude remote-control --name %i --permission-mode bypassPermissions --spawn same-dir --capacity 3'"
+ExecStop=/usr/bin/tmux -L agent-%i kill-session -t agent-%i
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target
