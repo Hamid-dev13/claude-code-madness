@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Caddy (official repository, recent version): reverse proxy + automatic HTTPS.
+# Opens 80 (Let's Encrypt challenge, redirect to HTTPS) and 443 in the firewall.
 # One file per site in /etc/caddy/sites/<name>.caddy, imported by the Caddyfile.
 #
 #   sudo bash scripts/caddy.sh [email-for-lets-encrypt]
@@ -41,3 +42,7 @@ caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1
 systemctl enable caddy >/dev/null 2>&1
 systemctl reload caddy 2>/dev/null || systemctl restart caddy
 ok "caddy running"
+
+step "Firewall: web ports"
+ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
+ok "80 and 443/tcp open"

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# SSH with keys only, firewall (22, 80, 443/tcp), automatic security updates.
+# SSH with keys only, firewall (only 22/tcp gets in), automatic security updates.
+# Ports 80 and 443 are opened later by caddy.sh, only if you host websites.
 #
 #   sudo bash scripts/02-security.sh <user>
 #
@@ -29,9 +30,9 @@ systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || true
 sshd -T 2>/dev/null | grep -E '^(passwordauthentication|permitrootlogin) ' | sed 's/^/   /'
 
 step "Firewall"
-ufw allow 22/tcp >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
+ufw allow 22/tcp >/dev/null
 ufw --force enable >/dev/null
-ok "$(ufw status | grep -c ALLOW) rules: 22, 80, 443/tcp"
+ok "everything incoming blocked except 22/tcp (Claude needs no port: Remote Control connects out)"
 
 step "Automatic security updates"
 apt_install unattended-upgrades

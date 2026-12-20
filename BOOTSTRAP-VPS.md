@@ -34,6 +34,8 @@ The `docker` group only applies to new processes: until this agent restarts, use
 sudo bash ~/claude-code-madness/scripts/caddy.sh [<email for Let's Encrypt>]
 ```
 
+Only if the user wants to host websites: this script is also what opens ports 80 and 443 in the firewall. Agents alone need no open port.
+
 If the user has a domain, the DNS records (A to the VPS IP) are on their side. At Cloudflare, keep second-level subdomains (`*.demo.example.com`) **DNS only**, otherwise Cloudflare's certificate doesn't cover them. One site = one file `/etc/caddy/sites/<name>.caddy`, copied into `~/infra/caddy/sites/`, then `sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy`.
 
 ## 5. The other agents

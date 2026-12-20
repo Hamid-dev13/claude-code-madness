@@ -23,7 +23,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:1
 <line class="l" x1="190" y1="388" x2="468" y2="388" marker-end="url(#a)"/>
 <line class="l" x1="620" y1="388" x2="678" y2="388" marker-end="url(#a)"/>
 <line class="l d" x1="190" y1="468" x2="438" y2="468" marker-end="url(#a)"/>
-<text x="460" y="48" class="b" style="font-size:15px">VPS</text><text x="500" y="48" class="m">ufw: 22, 80, 443 only</text>
+<text x="460" y="48" class="b" style="font-size:15px">VPS</text><text x="500" y="48" class="m">ufw: 22, plus 80/443 with Caddy</text>
 <text x="470" y="80" class="m">systemd · claude-agent@&lt;name&gt; · restarted on boot</text>
 <text x="36" y="116" class="b">Claude app</text><text x="36" y="136" class="m">phone, desktop</text>
 <text x="256" y="116" class="b">Anthropic</text><text x="256" y="136" class="m">Remote Control relay</text>

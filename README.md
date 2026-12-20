@@ -34,9 +34,9 @@ Adding an agent is one command, which the orchestrator runs for you:
 
 ## Decisions
 
-**Scripts for security, Claude for the rest.** Creating the user, locking SSH down and opening the firewall are shell scripts you can read before running. They refuse to disable password login while the user has no key, so you can't lock yourself out. Claude runs them and handles whatever differs from one provider to another.
+**Scripts for security, Claude for the rest.** Creating the user, locking SSH down and closing the firewall are shell scripts you can read before running. They refuse to disable password login while the user has no key, so you can't lock yourself out. Claude runs them and handles whatever differs from one provider to another.
 
-**Remote Control instead of an open port.** Each agent runs `claude remote-control` and connects *out* to Anthropic. Nothing listens for Claude on the VPS, and the firewall only allows 22, 80 and 443.
+**Remote Control instead of an open port.** Each agent runs `claude remote-control` and connects *out* to Anthropic. Nothing listens for Claude on the VPS: the firewall lets in SSH only, and 80/443 open when you install Caddy to host websites.
 
 **systemd + tmux, nothing custom.** `claude-agent@<name>` is a template unit that starts Claude in a tmux session in `~/<name>`, restarts it if it dies, and brings it back on boot. `tmux -L agent-<name> attach` shows its console.
 
@@ -58,11 +58,11 @@ Adding an agent is one command, which the orchestrator runs for you:
 | [`BOOTSTRAP-LOCAL.md`](BOOTSTRAP-LOCAL.md) | your local Claude | fresh VPS → orchestrator running |
 | [`BOOTSTRAP-VPS.md`](BOOTSTRAP-VPS.md) | the orchestrator | Docker, Caddy, agents, backups |
 | `scripts/01-user.sh` | root | agents' account, SSH keys, sudo, base packages |
-| `scripts/02-security.sh` | root | key-only SSH, ufw 22/80/443, security updates |
+| `scripts/02-security.sh` | root | key-only SSH, firewall (22 only), security updates |
 | `scripts/03-claude.sh` | agents' account | installs Claude Code |
 | `scripts/04-orchestrator.sh` | agents' account | `claude-agent@` unit, `~/infra`, shared instructions, starts `infra` |
 | `scripts/add-agent.sh` | orchestrator | new agent: folder, shared table, service |
-| `scripts/docker.sh`, `scripts/caddy.sh` | orchestrator | Docker and Caddy from their official repositories |
+| `scripts/docker.sh`, `scripts/caddy.sh` | orchestrator | Docker and Caddy from their official repositories; Caddy opens 80/443 |
 | `systemd/claude-agent@.service` | | the agents' template unit |
 | `templates/` | | shared, orchestrator and agent `CLAUDE.md`, `state.md`, settings |
 
