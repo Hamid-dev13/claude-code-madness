@@ -4,7 +4,7 @@ A VPS where several Claude Code agents work around the clock, each in its own fo
 
 <p align="center"><img src="docs/machine.svg" alt="The VPS: agents under systemd connect out to Anthropic's Remote Control relay, so no port is opened for Claude. Web traffic goes through Caddy to Docker containers bound to 127.0.0.1. The local Claude only uses SSH to bootstrap." width="100%"></p>
 
-I run it every day with seven agents: outreach, portfolio, job search, freelance missions, a workshop for everything else, one that builds proof-of-work for applications, and the orchestrator.
+Your Claude Code no longer depends on your computer. Close the laptop, lose your connection: the agents keep working on the server, and you talk to them from your phone through Remote Control, with no SSH session to keep open.
 
 ## Getting started
 
@@ -29,7 +29,7 @@ Every session starts empty on purpose. It picks up the work by reading files, no
 Adding an agent is one command, which the orchestrator runs for you:
 
 ```bash
-~/claude-code-madness/scripts/add-agent.sh outreach "finds local businesses, drafts redesigns, sends and tracks emails"
+~/claude-code-madness/scripts/add-agent.sh website "maintains the website: content, fixes, deployments"
 ```
 
 ## Decisions

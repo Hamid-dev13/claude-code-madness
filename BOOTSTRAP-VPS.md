@@ -40,7 +40,7 @@ If the user has a domain, the DNS records (A to the VPS IP) are on their side. A
 
 ## 5. The other agents
 
-Ask the user what they want to hand over to agents. An agent = a lasting area of work (outreach, portfolio, job search…), not a one-off task. For each:
+Ask the user what they want to hand over to agents. An agent = a lasting area of work (a website, a backend, documentation…), not a one-off task. For each:
 
 ```bash
 bash ~/claude-code-madness/scripts/add-agent.sh <name> "<role in one sentence>"

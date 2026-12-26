@@ -30,9 +30,9 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:1
 <g text-anchor="end"><text x="430" y="168" class="t sm">outbound:</text><text x="430" y="184" class="t sm">no inbound</text><text x="430" y="200" class="t sm">port</text></g>
 <text x="488" y="116" class="b">infra</text><text x="488" y="136" class="m">orchestrator: runs the machine, creates agents</text>
 <text x="894" y="126" text-anchor="end" class="mono">~/infra</text>
-<text x="526" y="195" class="b">outreach</text><text x="526" y="251" class="b">portfolio</text><text x="526" y="307" class="b">workshop</text>
+<text x="526" y="195" class="b">website</text><text x="526" y="251" class="b">backend</text><text x="526" y="307" class="b">workshop</text>
 <text x="660" y="195" class="m">up to 3 sessions</text><text x="660" y="251" class="m">up to 3 sessions</text><text x="660" y="307" class="m">up to 3 sessions</text>
-<text x="894" y="195" text-anchor="end" class="mono">~/outreach</text><text x="894" y="251" text-anchor="end" class="mono">~/portfolio</text><text x="894" y="307" text-anchor="end" class="mono">~/workshop</text>
+<text x="894" y="195" text-anchor="end" class="mono">~/website</text><text x="894" y="251" text-anchor="end" class="mono">~/backend</text><text x="894" y="307" text-anchor="end" class="mono">~/workshop</text>
 <text x="482" y="340" class="t sm">add-agent.sh</text>
 <text x="36" y="384" class="b">Visitors</text><text x="36" y="404" class="m">browser</text>
 <text x="300" y="380" text-anchor="middle" class="m">:443</text>
